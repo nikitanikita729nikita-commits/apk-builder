@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Клікер</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            background-color: #222;
+            color: #fff;
+            margin-top: 50px;
+            user-select: none;
+        }
+        #clicker {
+            font-size: 80px;
+            cursor: pointer;
+            background: #ff5722;
+            border: none;
+            border-radius: 50%;
+            width: 200px;
+            height: 200px;
+            color: white;
+            box-shadow: 0 10px #c41c00;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+        }
+        #clicker:active {
+            transform: translateY(5px);
+            box-shadow: 0 5px #c41c00;
+        }
+        button.upgrade {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        button.upgrade:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Клікер</h1>
+    <h2>Рахунок: <span id="score">0</span></h2>
+    <p>КД (Клік за секунду): <span id="cps">0</span></p>
+
+    <button id="clicker">👆</button>
+    <br>
+    <button class="upgrade" id="upgradeBtn" onclick="buyUpgrade()">Купити авто-клік (+1/сек) - Ціна: <span id="cost">10</span></button>
+
+    <script>
+        let score = 0;
+        let clickPower = 1;
+        let autoClickers = 0;
+        let upgradeCost = 10;
+
+        const scoreEl = document.getElementById('score');
+        const cpsEl = document.getElementById('cps');
+        const costEl = document.getElementById('cost');
+        const upgradeBtn = document.getElementById('upgradeBtn');
+        const clickerBtn = document.getElementById('clicker');
+
+        clickerBtn.addEventListener('click', () => {
+            score += clickPower;
+            updateUI();
+        });
+
+        function buyUpgrade() {
+            if (score >= upgradeCost) {
+                score -= upgradeCost;
+                autoClickers++;
+                upgradeCost = Math.floor(upgradeCost * 1.5);
+                updateUI();
+            }
+        }
+
+        function updateUI() {
+            scoreEl.innerText = score;
+            cpsEl.innerText = autoClickers;
+            costEl.innerText = upgradeCost;
+            upgradeBtn.disabled = score < upgradeCost;
+        }
+
+        setInterval(() => {
+            if (autoClickers > 0) {
+                score += autoClickers;
+                updateUI();
+            }
+        }, 1000);
+    </script>
+
+</body>
+</html>
