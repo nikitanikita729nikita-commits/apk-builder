@@ -2,56 +2,581 @@
 <html lang="uk">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Простий Клікер</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Село, Місто та Замок - Класичний Стиль</title>
     <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
         body {
-            background-color: #1a1a1a;
-            color: #ffffff;
-            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            padding: 10px;
+            text-align: center;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-bottom: 3px solid #1abc9c;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+            z-index: 10;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .audio-toggle {
+            background: #1abc9c;
+            border: none;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Панель ресурсів */
+        .resources {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: #1e1e1e;
+            padding: 8px 4px;
+            border-bottom: 1px solid #333;
+            font-size: 0.8rem;
+            text-align: center;
+            gap: 4px;
+            z-index: 10;
+        }
+
+        .res-item {
+            background: #252525;
+            padding: 6px 2px;
+            border-radius: 6px;
+            border: 1px solid #444;
+        }
+
+        .res-value {
+            font-weight: bold;
+            color: #1abc9c;
+            margin-top: 2px;
+            font-size: 0.9rem;
+        }
+
+        /* Основний екран гри */
+        .viewport {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            gap: 8px;
+            overflow-y: auto;
+            background: radial-gradient(circle at center, #1e272c 0%, #121212 100%);
+        }
+
+        /* Вибір локації (3 етапи) */
+        .locations-nav {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+
+        .loc-btn {
+            background: #252525;
+            color: #ccc;
+            border: 2px solid #444;
+            padding: 8px 2px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .loc-btn.active {
+            background: #1abc9c;
+            color: #fff;
+            border-color: #16a085;
+            box-shadow: 0 0 12px rgba(26, 188, 156, 0.4);
+        }
+
+        /* Картка локації */
+        .location-card {
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 10px;
+            padding: 10px;
+            border: 1px solid #444;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+        }
+
+        .loc-title {
+            font-size: 1rem;
+            color: #1abc9c;
+            border-bottom: 1px solid #333;
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+        }
+
+        /* 3D Сцена */
+        .room-3d {
+            position: relative;
+            width: 100%;
+            height: 220px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #444;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.9), 0 5px 15px rgba(0,0,0,0.6);
+            perspective: 800px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+        }
+
+        /* Текстури фонів */
+        .throne-bg { background: linear-gradient(135deg, #2c3e50 0%, #1a252f 100%); }
+        .mayor-bg { background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%); }
+        .village-bg { background: linear-gradient(135deg, #27ae60 0%, #1e8449 100%); }
+
+        .room-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background: repeating-linear-gradient(
+                45deg,
+                #222,
+                #222 25px,
+                #1a1a1a 25px,
+                #1a1a1a 50px
+            );
+            transform: rotateX(55deg);
+            transform-origin: bottom;
+            border-top: 3px solid #444;
+            z-index: 1;
+        }
+
+        .carpet {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%) rotateX(55deg);
+            transform-origin: bottom;
+            width: 110px;
+            height: 130px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.9);
+            z-index: 2;
+        }
+        .castle-carpet { background: linear-gradient(to top, #7f8c8d, #bdc3c7); border: 2px dashed #e74c3c; }
+        .mayor-carpet { background: linear-gradient(to top, #2980b9, #3498db); border: 2px dashed #f1c40f; }
+        .village-carpet { background: linear-gradient(to top, #d35400, #e67e22); border: 2px dashed #2ecc71; }
+
+        /* Персонажі (класичний піксель-арт / векторний стиль) */
+        .character-3d {
+            position: absolute;
+            bottom: 20px;
+            left: 20%;
+            z-index: 5;
             display: flex;
             flex-direction: column;
             align-items: center;
+            transform-origin: bottom center;
+            animation: charFloat 3s ease-in-out infinite alternate;
+        }
+
+        .head {
+            width: 42px;
+            height: 44px;
+            background: #d1b190;
+            border-radius: 6px;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+            display: flex;
             justify-content: center;
-            height: 100vh;
-            margin: 0;
-            user-select: none;
+            align-items: center;
+            z-index: 3;
         }
-        #score {
-            font-size: 4rem;
-            margin-bottom: 20px;
+
+        .eyes {
+            position: absolute;
+            top: 18px;
+            width: 24px;
+            display: flex;
+            justify-content: space-between;
         }
-        #clicker {
-            background-color: #4CAF50;
-            border: none;
-            color: white;
-            padding: 20px 40px;
-            font-size: 2rem;
-            border-radius: 15px;
-            cursor: pointer;
-            transition: transform 0.1s;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        .eye {
+            width: 5px; height: 5px; background: #333; border-radius: 50%;
         }
-        #clicker:active {
-            transform: scale(0.95);
+
+        .torso {
+            width: 46px;
+            height: 55px;
+            border-radius: 6px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.6);
+            z-index: 2;
         }
+
+        .legs {
+            display: flex;
+            gap: 6px;
+            margin-top: -3px;
+            z-index: 1;
+        }
+        .leg {
+            width: 14px;
+            height: 30px;
+            border-radius: 0 0 4px 4px;
+        }
+
+        /* 1. Управитель замку */
+        .butler .head { border: 2px solid #7f8c8d; }
+        .butler-hair { position: absolute; top: -4px; width: 44px; height: 16px; background: #34495e; border-radius: 4px; }
+        .butler .torso { background: linear-gradient(135deg, #2c3e50, #1a252f); border: 2px solid #bdc3c7; }
+        .butler-tie { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); width: 8px; height: 12px; background: #e74c3c; border-radius: 2px; }
+        .butler .leg { background: #1a252f; }
+
+        /* 2. Мер міста */
+        .mayor { left: 18%; }
+        .mayor .head { border: 2px solid #2980b9; }
+        .mayor-hair { position: absolute; top: -4px; width: 44px; height: 16px; background: #2980b9; border-radius: 4px; }
+        .mayor .torso { background: linear-gradient(135deg, #16a085, #1abc9c); border: 2px solid #f1c40f; }
+        .mayor .leg { background: #117864; }
+
+        /* 3. Селянин / Староста */
+        .village-man { left: 22%; }
+        .village-man .head { border: 2px solid #d35400; }
+        .village-hair { position: absolute; top: -4px; width: 44px; height: 16px; background: #78281f; border-radius: 4px; }
+        .village-man .torso { background: linear-gradient(135deg, #d35400, #e67e22); border: 2px solid #f39c12; }
+        .village-man .leg { background: #78281f; }
+
+        @keyframes charFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+
+        .loc-desc {
+            font-size: 0.8rem; color: #b2bec3; line-height: 1.3; background: #1a1a1a;
+            padding: 8px; border-radius: 6px; border-left: 3px solid #1abc9c;
+        }
+
+        .npc-box {
+            display: flex; align-items: center; gap: 10px; background: #1a1a1a;
+            padding: 8px; border-radius: 6px; border: 1px solid #333;
+        }
+        .npc-avatar { font-size: 1.6rem; background: #252525; padding: 6px; border-radius: 50%; border: 1px solid #444; text-align: center; min-width: 42px; }
+        .npc-dialogue { font-size: 0.8rem; color: #1abc9c; font-style: italic; }
+
+        .actions-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 160px; padding-right: 2px; }
+        .action-card {
+            background: #1a1a1a; padding: 8px; border-radius: 6px; border: 1px solid #333;
+            display: flex; justify-content: space-between; align-items: center; gap: 8px;
+        }
+        .action-info h4 { font-size: 0.85rem; color: #fff; margin-bottom: 2px; }
+        .action-info p { font-size: 0.72rem; color: #a4b0be; }
+        
+        .action-btn {
+            background: #1abc9c; color: #fff; border: none; padding: 6px 12px;
+            font-size: 0.75rem; font-weight: bold; border-radius: 6px; cursor: pointer; white-space: nowrap;
+            transition: 0.2s;
+        }
+        .action-btn:hover { background: #16a085; }
+
+        .footer-panel { background: #1e1e1e; padding: 8px; display: flex; flex-direction: column; gap: 6px; border-top: 2px solid #333; }
+        .log-box {
+            background: #1a1a1a; padding: 6px 10px; border-radius: 6px; font-size: 0.75rem;
+            color: #1abc9c; height: 32px; display: flex; align-items: center; overflow: hidden; border: 1px solid #333;
+        }
+        .next-turn-btn {
+            background: #1abc9c; color: #fff; border: none; padding: 10px; font-size: 0.9rem;
+            font-weight: bold; border-radius: 6px; cursor: pointer; text-align: center;
+            box-shadow: 0 4px 15px rgba(26, 188, 156, 0.4); transition: 0.2s;
+        }
+        .next-turn-btn:hover { background: #16a085; }
     </style>
 </head>
 <body>
 
-    <div id="score">0</div>
-    <button id="clicker">Клік!</button>
+    <header>
+        <span>🏰 Королівство</span>
+        <button class="audio-toggle" id="audio-btn" onclick="toggleAudio()">🎵 Музика: ВИМК</button>
+    </header>
+
+    <div class="resources">
+        <div class="res-item">🌾 Їжа<div class="res-value" id="res-food">50</div></div>
+        <div class="res-item">🪵 Дерево<div class="res-value" id="res-wood">30</div></div>
+        <div class="res-item">🪙 Золото<div class="res-value" id="res-gold">20</div></div>
+        <div class="res-item">👥 Люди<div class="res-value" id="res-pop">10</div></div>
+    </div>
+
+    <div class="viewport">
+        <div class="locations-nav">
+            <button class="loc-btn active" onclick="switchLocation('castle')" id="nav-castle">👑 1. Замок</button>
+            <button class="loc-btn" onclick="switchLocation('town')" id="nav-town">🏙️ 2. Місто</button>
+            <button class="loc-btn" onclick="switchLocation('village')" id="nav-village">🌾 3. Село</button>
+        </div>
+
+        <div class="location-card" id="location-content"></div>
+    </div>
+
+    <div class="footer-panel">
+        <div class="log-box" id="game-log">День 1. Розбудова королівства починається!</div>
+        <button class="next-turn-btn" onclick="nextTurn()">⏳ Наступний день (Хід)</button>
+    </div>
 
     <script>
-        let score = 0;
-        const scoreDisplay = document.getElementById('score');
-        const clickerBtn = document.getElementById('clicker');
+        const state = {
+            day: 1, food: 50, wood: 30, gold: 20, population: 10, currentLocation: 'castle',
+            currentRuling: {
+                title: "Святковий ярмарок",
+                desc: "Громадяни просять дозволу на проведення загального ярмарку.",
+                choice1Text: "Схвалити (-10 золота, +5 людей)",
+                choice2Text: "Відмовити (+5 золота)"
+            }
+        };
 
-        clickerBtn.addEventListener('click', () => {
-            score++;
-            scoreDisplay.textContent = score;
-        });
+        let audioCtx = null, isAudioPlaying = false, cinematicInterval = null;
+
+        function initAudio() {
+            if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleAudio() {
+            initAudio();
+            isAudioPlaying = !isAudioPlaying;
+            const btn = document.getElementById('audio-btn');
+            if (isAudioPlaying) {
+                btn.innerText = "🎵 Музика: УВІМК";
+                startCinematicMusic();
+            } else {
+                btn.innerText = "🎵 Музика: ВИМК";
+                stopCinematicMusic();
+            }
+        }
+
+        function playTone(freq, duration, type = 'sine', gainVal = 0.03, delay = 0) {
+            if (!isAudioPlaying || !audioCtx) return;
+            setTimeout(() => {
+                if (!isAudioPlaying) return;
+                try {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                    gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+                    gain.gain.linearRampToValueAtTime(gainVal, audioCtx.currentTime + 0.1);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + duration);
+                } catch(e) {}
+            }, delay);
+        }
+
+        function startCinematicMusic() {
+            stopCinematicMusic();
+            cinematicInterval = setInterval(() => {
+                if (!isAudioPlaying) return;
+                [220, 261, 329, 392, 440].forEach((n, i) => playTone(n, 0.5, 'triangle', 0.02, i * 300));
+            }, 3000);
+        }
+
+        function stopCinematicMusic() {
+            if (cinematicInterval) { clearInterval(cinematicInterval); cinematicInterval = null; }
+        }
+
+        function setLog(text) { document.getElementById('game-log').innerText = text; }
+
+        function updateUI() {
+            document.getElementById('res-food').innerText = state.food;
+            document.getElementById('res-wood').innerText = state.wood;
+            document.getElementById('res-gold').innerText = state.gold;
+            document.getElementById('res-pop').innerText = state.population;
+            renderLocation();
+        }
+
+        function switchLocation(loc) {
+            state.currentLocation = loc;
+            document.querySelectorAll('.loc-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${loc}`).classList.add('active');
+            renderLocation();
+            if (isAudioPlaying) startCinematicMusic();
+        }
+
+        function renderLocation() {
+            const container = document.getElementById('location-content');
+            
+            if (state.currentLocation === 'castle') {
+                container.innerHTML = `
+                    <div class="loc-title">👑 Замок Управителя <span>Тронний зал</span></div>
+                    <div class="room-3d throne-bg">
+                        <div class="carpet castle-carpet"></div>
+                        <div class="character-3d butler">
+                            <div class="head">
+                                <div class="butler-hair"></div>
+                                <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                            </div>
+                            <div class="torso"><div class="butler-tie"></div></div>
+                            <div class="legs"><div class="leg"></div><div class="leg"></div></div>
+                        </div>
+                        <div class="room-floor"></div>
+                    </div>
+                    <div class="npc-box">
+                        <div class="npc-avatar">🤵</div>
+                        <div>
+                            <strong>Управитель Роберт:</strong>
+                            <div class="npc-dialogue">"Вітаю, ваша світлоте! Усе під контролем."</div>
+                        </div>
+                    </div>
+                    <div class="loc-desc"><strong>${state.currentRuling.title}</strong><br>${state.currentRuling.desc}</div>
+                    <div class="actions-list">
+                        <div class="action-card">
+                            <div class="action-info"><h4>Схвалити</h4><p>${state.currentRuling.choice1Text}</p></div>
+                            <button class="action-btn" onclick="resolveRuling(1)">Прийняти</button>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-info"><h4>Відхилити</h4><p>${state.currentRuling.choice2Text}</p></div>
+                            <button class="action-btn" onclick="resolveRuling(2)" style="background: #e74c3c;">Відхилити</button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.currentLocation === 'town') {
+                container.innerHTML = `
+                    <div class="loc-title">🏙️ Кабінет Мера <span>Торговий центр</span></div>
+                    <div class="room-3d mayor-bg">
+                        <div class="carpet mayor-carpet"></div>
+                        <div class="character-3d mayor">
+                            <div class="head">
+                                <div class="mayor-hair"></div>
+                                <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                            </div>
+                            <div class="torso"></div>
+                            <div class="legs"><div class="leg"></div><div class="leg"></div></div>
+                        </div>
+                        <div class="room-floor"></div>
+                    </div>
+                    <div class="npc-box">
+                        <div class="npc-avatar">🎩</div>
+                        <div>
+                            <strong>Мер Артур:</strong>
+                            <div class="npc-dialogue">"Ринки процвітають, податки надходять вчасно."</div>
+                        </div>
+                    </div>
+                    <div class="loc-desc">Керуйте міськими ресурсами та торгівлею.</div>
+                    <div class="actions-list">
+                        <div class="action-card">
+                            <div class="action-info"><h4>Продати їжу</h4><p>Обміняти 10 їжі на 6 золота.</p></div>
+                            <button class="action-btn" onclick="townTrade()">Обміняти</button>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-info"><h4>Придбати матеріали</h4><p>Коштує: 10 золота. Дає +15 дерева.</p></div>
+                            <button class="action-btn" onclick="townCraft()">Купити</button>
+                        </div>
+                    </div>
+                `;
+            } else if (state.currentLocation === 'village') {
+                container.innerHTML = `
+                    <div class="loc-title">🌾 Село Старости <span>Аграрні угіддя</span></div>
+                    <div class="room-3d village-bg">
+                        <div class="carpet village-carpet"></div>
+                        <div class="character-3d village-man">
+                            <div class="head">
+                                <div class="village-hair"></div>
+                                <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+                            </div>
+                            <div class="torso"></div>
+                            <div class="legs"><div class="leg"></div><div class="leg"></div></div>
+                        </div>
+                        <div class="room-floor"></div>
+                    </div>
+                    <div class="npc-box">
+                        <div class="npc-avatar">🌾</div>
+                        <div>
+                            <strong>Староста Томас:</strong>
+                            <div class="npc-dialogue">"Поля рясніють врожаєм, робота кипить!"</div>
+                        </div>
+                    </div>
+                    <div class="loc-desc">Збирайте базові ресурси для королівства.</div>
+                    <div class="actions-list">
+                        <div class="action-card">
+                            <div class="action-info"><h4>Зібрати врожай</h4><p>Отримати +12 їжі.</p></div>
+                            <button class="action-btn" onclick="villageHarvest()">Врожай</button>
+                        </div>
+                        <div class="action-card">
+                            <div class="action-info"><h4>Заготівля лісу</h4><p>Отримати +10 дерева.</p></div>
+                            <button class="action-btn" onclick="villageWood()">Ліс</button>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function resolveRuling(choice) {
+            if (choice === 1) { state.gold -= 10; state.population += 5; setLog("Ярмарок проведено! +5 людей."); }
+            else { state.gold += 5; setLog("Ярмарок скасовано (+5 золота)."); }
+            generateNewRuling();
+            updateUI();
+        }
+
+        function generateNewRuling() {
+            const rulings = [
+                { title: "Запит селян", desc: "Селяни просять кошти на нові інструменти.", choice1Text: "Виділити 5 золота (+3 їжі)", choice2Text: "Відмовити (-2 людей)" },
+                { title: "Торговий караван", desc: "Прибули купці із сусідніх земель.", choice1Text: "Обміняти 10 дерева на 8 золота", choice2Text: "Проігнорувати" }
+            ];
+            state.currentRuling = rulings[Math.floor(Math.random() * rulings.length)];
+        }
+
+        function townTrade() {
+            if (state.food >= 10) { state.food -= 10; state.gold += 6; setLog("Продано 10 їжі (+6 золота)."); updateUI(); }
+            else { setLog("Недостатньо їжі!"); }
+        }
+
+        function townCraft() {
+            if (state.gold >= 10) { state.gold -= 10; state.wood += 15; setLog("Придбано матеріали (+15 дерева)."); updateUI(); }
+            else { setLog("Недостатньо золота!"); }
+        }
+
+        function villageHarvest() { state.food += 12; setLog("Зібрано врожай (+12 їжі)."); updateUI(); }
+        function villageWood() { state.wood += 10; setLog("Заготовлено ліс (+10 дерева)."); updateUI(); }
+
+        function nextTurn() {
+            state.day++;
+            const fc = state.population;
+            state.food -= fc;
+            if (state.food < 0) {
+                state.food = 0;
+                if (state.population > 1) { state.population--; setLog(`День ${state.day}: Голод! Загинув 1 житель.`); }
+            } else {
+                setLog(`День ${state.day}. Жителі спожили ${fc} од. їжі.`);
+            }
+            updateUI();
+        }
+
+        updateUI();
     </script>
-
 </body>
 </html>
