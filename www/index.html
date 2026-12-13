@@ -3,101 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Клікер</title>
+    <title>Простий Клікер</title>
     <style>
         body {
+            background-color: #1a1a1a;
+            color: #ffffff;
             font-family: Arial, sans-serif;
-            text-align: center;
-            background-color: #222;
-            color: #fff;
-            margin-top: 50px;
-            user-select: none;
-        }
-        #clicker {
-            font-size: 80px;
-            cursor: pointer;
-            background: #ff5722;
-            border: none;
-            border-radius: 50%;
-            width: 200px;
-            height: 200px;
-            color: white;
-            box-shadow: 0 10px #c41c00;
-            margin: 20px auto;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            outline: none;
+            height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+        #score {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        #clicker {
+            background-color: #4CAF50;
+            border: none;
+            color: white;
+            padding: 20px 40px;
+            font-size: 2rem;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
         }
         #clicker:active {
-            transform: translateY(5px);
-            box-shadow: 0 5px #c41c00;
-        }
-        button.upgrade {
-            padding: 10px 20px;
-            font-size: 16px;
-            cursor: pointer;
-            background: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 5px;
-            margin-top: 10px;
-        }
-        button.upgrade:disabled {
-            background: #555;
-            cursor: not-allowed;
+            transform: scale(0.95);
         }
     </style>
 </head>
 <body>
 
-    <h1>Клікер</h1>
-    <h2>Рахунок: <span id="score">0</span></h2>
-    <p>КД (Клік за секунду): <span id="cps">0</span></p>
-
-    <button id="clicker">👆</button>
-    <br>
-    <button class="upgrade" id="upgradeBtn" onclick="buyUpgrade()">Купити авто-клік (+1/сек) - Ціна: <span id="cost">10</span></button>
+    <div id="score">0</div>
+    <button id="clicker">Клік!</button>
 
     <script>
         let score = 0;
-        let clickPower = 1;
-        let autoClickers = 0;
-        let upgradeCost = 10;
-
-        const scoreEl = document.getElementById('score');
-        const cpsEl = document.getElementById('cps');
-        const costEl = document.getElementById('cost');
-        const upgradeBtn = document.getElementById('upgradeBtn');
+        const scoreDisplay = document.getElementById('score');
         const clickerBtn = document.getElementById('clicker');
 
         clickerBtn.addEventListener('click', () => {
-            score += clickPower;
-            updateUI();
+            score++;
+            scoreDisplay.textContent = score;
         });
-
-        function buyUpgrade() {
-            if (score >= upgradeCost) {
-                score -= upgradeCost;
-                autoClickers++;
-                upgradeCost = Math.floor(upgradeCost * 1.5);
-                updateUI();
-            }
-        }
-
-        function updateUI() {
-            scoreEl.innerText = score;
-            cpsEl.innerText = autoClickers;
-            costEl.innerText = upgradeCost;
-            upgradeBtn.disabled = score < upgradeCost;
-        }
-
-        setInterval(() => {
-            if (autoClickers > 0) {
-                score += autoClickers;
-                updateUI();
-            }
-        }, 1000);
     </script>
 
 </body>
